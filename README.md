@@ -106,5 +106,4 @@ Hands-on 3: [endpoints](screenshots/h3-01-endpoints.png),
 [single alert](screenshots/h3-05-alert.png),
 [devices after restart](screenshots/h3-06-after-restart-devices.png),
 [alert after restart](screenshots/h3-07-after-restart-alert.png),
-[pytest output](screenshots/h3-08-pytest.png), and
-[Git commit](screenshots/h3-09-commit.png).
+and [pytest output](screenshots/h3-08-pytest.png).
