@@ -1,7 +1,9 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
+from fastapi.concurrency import run_in_threadpool
 
+from app.db.database import DatabaseSession
 from app.models import (
     AlertResponse,
     DeviceCreate,
@@ -10,16 +12,15 @@ from app.models import (
     ProbeResponse,
     StatusUpdate,
 )
-from app.repositories.device_repository import InMemoryDeviceRepository
+from app.repositories.sqlalchemy_device_repository import SQLAlchemyDeviceRepository
 from app.services.device_service import DeviceService
 from app.services.probe import ProbeResult, simulate_device_probe
 
 router = APIRouter()
-_service = DeviceService(InMemoryDeviceRepository())
 
 
-def get_device_service() -> DeviceService:
-    return _service
+def get_device_service(session: DatabaseSession) -> DeviceService:
+    return DeviceService(SQLAlchemyDeviceRepository(session))
 
 
 Service = Annotated[DeviceService, Depends(get_device_service)]
@@ -71,7 +72,7 @@ def update_device_status(
     responses={404: {"description": "Device not found"}},
 )
 async def probe_device(device_id: str, service: Service) -> ProbeResult:
-    service.get(device_id)
+    await run_in_threadpool(service.get, device_id)
     return await simulate_device_probe(device_id)
 
 

@@ -1,7 +1,7 @@
 # NetPulse
 
-A small, single-process FastAPI monitoring exercise. It does not ping devices
-or use a database; devices and alerts disappear when the process restarts.
+A small FastAPI monitoring exercise. Devices and alerts are stored in a local
+SQLite database, so they survive restarts. Probes are simulated, not real pings.
 
 ## Run
 
@@ -45,24 +45,41 @@ Compare sequential and concurrent simulated waits from the project root:
 python -m examples.async_probe_demo
 ```
 
+For a separate Create, Read, Update and Delete demonstration using a temporary
+database (without deleting NetPulse data), run:
+
+```powershell
+python -m examples.sqlite_crud_demo
+```
+
+## Database and runtime
+
+The app creates `netpulse.db` in the project root on startup. It is local data
+and is ignored by Git. Each request uses one SQLAlchemy session; a successful
+request commits, while an exception rolls back both status changes and alerts.
+Tests use isolated temporary databases, not the local app database.
+
+Uvicorn is the ASGI server and FastAPI is the ASGI application. ASGI supports
+async endpoints such as the simulated probe. Its synchronous database lookup
+runs in a thread pool so it does not block the async event loop. The older WSGI
+interface is synchronous and does not provide ASGI's async support.
+
 ## Architecture
 
 - **Routes** validate requests using models and expose HTTP endpoints;
   application-level exception handlers map domain errors to HTTP responses.
 - **Service** enforces uniqueness and detects status transitions without HTTP
   or storage details.
-- **Repository** implements a `DeviceRepository` protocol, owns the in-memory
-  device and alert collections, and returns copies. A database-backed
-  repository implementing the same methods could replace it later without
-  changing the service's business rules.
+- **Repository** implements the `DeviceRepository` protocol using SQLAlchemy
+  and converts database rows to the same API models. An in-memory implementation
+  remains available for service tests.
 - **Event hook** creates an offline alert with a UTC timestamp and saves it
   through the repository.
 
 FastAPI builds `/openapi.json` from the routes, response declarations, and
 Pydantic models; Swagger UI presents that contract at `/docs`.
 This is a modular monolith: all layers run together as one deployable app.
-The in-memory implementation is for this lab, not production or multi-worker
-deployment; each process has its own independent state.
+The SQLite implementation is for this lab, not a production deployment.
 
 ## Lab evidence
 
@@ -81,3 +98,12 @@ Hands-on 2: [endpoints](screenshots/h2-01-endpoints.png),
 [simulated probe](screenshots/h2-07-probe.png),
 [async demo](screenshots/h2-08-async.png), and
 [pytest output](screenshots/h2-09-tests.png).
+
+Hands-on 3: [endpoints](screenshots/h3-01-endpoints.png),
+[devices](screenshots/h3-02-devices.png),
+[summary](screenshots/h3-03-summary.png),
+[offline update](screenshots/h3-04-offline.png),
+[single alert](screenshots/h3-05-alert.png),
+[devices after restart](screenshots/h3-06-after-restart-devices.png),
+[alert after restart](screenshots/h3-07-after-restart-alert.png), and
+[pytest output](screenshots/h3-08-pytest.png).

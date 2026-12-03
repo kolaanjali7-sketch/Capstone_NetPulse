@@ -2,18 +2,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.repositories.device_repository import InMemoryDeviceRepository
-from app.routes.devices import get_device_service
-from app.services.device_service import DeviceService
-
-
 @pytest.fixture
-def client():
-    service = DeviceService(InMemoryDeviceRepository())
-    app.dependency_overrides[get_device_service] = lambda: service
+def client(database):
     with TestClient(app) as test_client:
         yield test_client
-    app.dependency_overrides.clear()
 
 
 def test_walkthrough_and_error_responses(client: TestClient) -> None:
