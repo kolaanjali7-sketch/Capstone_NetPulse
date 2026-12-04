@@ -1,47 +1,103 @@
 import { useEffect, useState } from "react";
 import { Device } from "./types";
+import { deviceService, FetchDevicesParams } from "./services/deviceService";
+import { AddDeviceForm } from "./components/AddDeviceForm";
+import { SearchFilters } from "./components/SearchFilters";
 
 export function Dashboard() {
-  const [devices, setDevices] = useState<Device[]>([]);
+  const [allDevices, setAllDevices] = useState<Device[]>([]);
+  const [filteredDevices, setFilteredDevices] = useState<Device[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showAddForm, setShowAddForm] = useState(false);
+  
+  // Filter state
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState<"" | "online" | "offline">("");
+  const [deviceType, setDeviceType] = useState<"" | "router" | "switch" | "server">("");
 
+  // Fetch devices whenever filters change
   useEffect(() => {
     fetchDevices();
-  }, []);
+  }, [search, status, deviceType]);
 
   const fetchDevices = async () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await fetch("/devices");
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
-      setDevices(Array.isArray(data) ? data : []);
+      
+      const params: FetchDevicesParams = {};
+      if (search) params.search = search;
+      if (status) params.status = status;
+      if (deviceType) params.device_type = deviceType;
+      
+      const data = await deviceService.fetchDevices(params);
+      setFilteredDevices(data);
+      
+      // Also fetch all devices for summary cards (without filters)
+      if (!search && !status && !deviceType) {
+        setAllDevices(data);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load devices");
-      setDevices([]);
+      setFilteredDevices([]);
     } finally {
       setLoading(false);
     }
   };
 
-  const online = devices.filter((d) => d.status === "online").length;
-  const offline = devices.filter((d) => d.status === "offline").length;
+  const fetchAllDevices = async () => {
+    try {
+      const data = await deviceService.fetchDevices();
+      setAllDevices(data);
+    } catch (err) {
+      console.error("Failed to fetch all devices:", err);
+    }
+  };
 
-  if (loading) {
-    return <div className="loading">Loading devices...</div>;
-  }
+  const handleDeviceAdded = (newDevice: Device) => {
+    setShowAddForm(false);
+    // Refresh both lists
+    fetchAllDevices();
+    fetchDevices();
+  };
+
+  const handleClearFilters = () => {
+    setSearch("");
+    setStatus("");
+    setDeviceType("");
+  };
+
+  // Calculate summary from ALL devices (not filtered)
+  const online = allDevices.filter((d) => d.status === "online").length;
+  const offline = allDevices.filter((d) => d.status === "offline").length;
 
   return (
     <div className="container">
-      <h1>NetPulse</h1>
+      <div className="header">
+        <h1>NetPulse</h1>
+        <button 
+          className="add-device-btn" 
+          onClick={() => setShowAddForm(true)}
+          disabled={loading}
+        >
+          + Add Device
+        </button>
+      </div>
+      
+      {showAddForm && (
+        <AddDeviceForm
+          onDeviceAdded={handleDeviceAdded}
+          onClose={() => setShowAddForm(false)}
+        />
+      )}
+
       {error && <div className="error">Error: {error}</div>}
 
       <div className="summary-cards">
         <div className="card">
           <h2>Total Devices</h2>
-          <div className="number">{devices.length}</div>
+          <div className="number">{allDevices.length}</div>
         </div>
         <div className="card">
           <h2>Online</h2>
@@ -57,7 +113,19 @@ export function Dashboard() {
         </div>
       </div>
 
-      {devices.length === 0 ? (
+      <SearchFilters
+        search={search}
+        status={status}
+        deviceType={deviceType}
+        onSearchChange={setSearch}
+        onStatusChange={setStatus}
+        onDeviceTypeChange={setDeviceType}
+        onClearFilters={handleClearFilters}
+      />
+
+      {loading ? (
+        <div className="loading">Loading devices...</div>
+      ) : filteredDevices.length === 0 ? (
         <div style={{ textAlign: "center", padding: "40px", color: "#666" }}>
           No devices found
         </div>
@@ -73,7 +141,7 @@ export function Dashboard() {
             </tr>
           </thead>
           <tbody>
-            {devices.map((device) => (
+            {filteredDevices.map((device) => (
               <tr key={device.device_id}>
                 <td>{device.device_id}</td>
                 <td>{device.name}</td>
@@ -95,4 +163,3 @@ export function Dashboard() {
       )}
     </div>
   );
-}
