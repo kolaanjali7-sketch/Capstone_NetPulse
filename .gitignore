@@ -9,3 +9,4 @@ netpulse.backup-*.db
 .env
 .env.*
 !.env.example
+server.log
