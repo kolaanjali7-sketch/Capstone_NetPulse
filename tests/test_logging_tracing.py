@@ -101,7 +101,7 @@ def test_not_found_logs_one_warning_and_completion(client, capfd) -> None:
 
 
 def test_unexpected_error_logs_error_once(client, monkeypatch, capfd) -> None:
-    def boom(self):
+    def boom(*args, **kwargs):
         raise RuntimeError("boom")
 
     monkeypatch.setattr("app.services.device_service.DeviceService.list", boom)

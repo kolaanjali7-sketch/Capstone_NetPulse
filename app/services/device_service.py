@@ -28,8 +28,21 @@ class DeviceService:
         logger.info("device_registered", device_id=result.device_id)
         return result
 
-    def list(self) -> list[DeviceResponse]:
-        return self._repository.list_devices()
+    def list(
+        self,
+        status: DeviceStatus | None = None,
+        device_type: str | None = None,
+        search: str | None = None,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[DeviceResponse]:
+        return self._repository.list_devices_filtered(
+            status=status,
+            device_type=device_type,
+            search=search,
+            limit=limit,
+            offset=offset,
+        )
 
     def get(self, device_id: str) -> DeviceResponse:
         device = self._repository.get_device(device_id)

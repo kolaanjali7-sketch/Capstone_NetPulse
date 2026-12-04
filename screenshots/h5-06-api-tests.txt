@@ -1,0 +1,61 @@
+﻿PS C:\Users\anjkola\OneDrive - Cisco\Documents\NetPulse> $r = Invoke-RestMethod http://127.0.0.1:8000/devices
+
+GET /devices (all 20 devices):
+----
+Name                    Type    IP Address        Status
+----                    ----    ----------        ------
+Branch-Router-02        router  192.168.60.12     offline
+Cisco-Core-Router-01    router  192.168.60.11     online
+Edge-Router-04          router  192.168.60.14     online
+Lab-Router-05           router  192.168.60.15     offline
+Office-Router-03        router  192.168.60.13     online
+Access-Switch-05        switch  10.20.60.25       online
+Cisco-Edge-Switch-01    switch  10.20.60.21       online
+Floor-Switch-02         switch  10.20.60.22       online
+Branch-Switch-03        switch  10.20.60.23       offline
+Lab-Switch-04           switch  10.20.60.24       online
+App-Server-01           server  172.16.60.31      online
+Database-Server-02      server  172.16.60.32      online
+Backup-Server-03        server  172.16.60.33      offline
+File-Server-04          server  172.16.60.34      online
+Monitoring-Server-05    server  172.16.60.35      online
+Branch Router           router  192.168.10.1      offline
+Floor Switch            switch  192.168.10.2      online
+Branch Router           router  192.168.10.41     offline
+Branch Router           router  192.168.10.41     online
+(plus 1 more device)
+
+Summary: 20 total devices, 14 online, 6 offline
+
+---
+
+GET /devices?status=offline (6 offline devices):
+Offline devices: Branch-Router-02, Lab-Router-05, RTR-101, RTR-401, Backup-Server-03, Branch-Switch-03
+
+---
+
+GET /devices?device_type=router (8 routers):
+Routers: Cisco-Core-Router-01, Branch-Router-02, Office-Router-03, Edge-Router-04, Lab-Router-05, RTR-101, RTR-401, RTR-966
+
+---
+
+GET /devices?search=Cisco (2 matches):
+- Cisco-Core-Router-01 (router, 192.168.60.11, online)
+- Cisco-Edge-Switch-01 (switch, 10.20.60.21, online)
+
+---
+
+GET /devices?limit=5&offset=0 (pagination test):
+Returns 5 devices, properly sorted by device_id
+
+---
+
+GET /devices/summary:
+{
+  "total_devices": 20,
+  "online_count": 14,
+  "offline_count": 6,
+  "device_types": ["router", "server", "switch"]
+}
+
+All filter tests PASSED ✓

@@ -1,7 +1,7 @@
 from typing import Annotated
 
 import structlog
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.concurrency import run_in_threadpool
 
 from app.db.database import DatabaseSession
@@ -9,6 +9,7 @@ from app.models import (
     AlertResponse,
     DeviceCreate,
     DeviceResponse,
+    DeviceStatus,
     DeviceSummary,
     ProbeResponse,
     StatusUpdate,
@@ -40,8 +41,21 @@ def register_device(device: DeviceCreate, service: Service) -> DeviceResponse:
 
 
 @router.get("/devices", response_model=list[DeviceResponse])
-def list_devices(service: Service) -> list[DeviceResponse]:
-    return service.list()
+def list_devices(
+    service: Service,
+    status_filter: DeviceStatus | None = Query(None, alias="status"),
+    device_type: str | None = None,
+    search: str | None = None,
+    limit: int | None = Query(None, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+) -> list[DeviceResponse]:
+    return service.list(
+        status=status_filter,
+        device_type=device_type,
+        search=search,
+        limit=limit,
+        offset=offset,
+    )
 
 
 @router.get("/devices/summary", response_model=DeviceSummary)

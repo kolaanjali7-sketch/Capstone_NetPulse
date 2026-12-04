@@ -12,6 +12,28 @@ class InMemoryDeviceRepository:
     def list_devices(self) -> list[DeviceResponse]:
         return [device.model_copy(deep=True) for device in self._devices.values()]
 
+    def list_devices_filtered(
+        self,
+        status: DeviceStatus | None = None,
+        device_type: str | None = None,
+        search: str | None = None,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[DeviceResponse]:
+        devices = self.list_devices()
+        if status is not None:
+            devices = [d for d in devices if d.status == status]
+        if device_type is not None:
+            devices = [d for d in devices if d.device_type == device_type]
+        if search is not None:
+            devices = [d for d in devices if search.lower() in d.name.lower()]
+        devices = sorted(devices, key=lambda d: d.device_id)
+        if offset > 0:
+            devices = devices[offset:]
+        if limit is not None:
+            devices = devices[:limit]
+        return devices
+
     def get_device(self, device_id: str) -> DeviceResponse | None:
         device = self._devices.get(device_id)
         return device.model_copy(deep=True) if device is not None else None

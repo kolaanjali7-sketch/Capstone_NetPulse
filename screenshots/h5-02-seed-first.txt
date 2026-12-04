@@ -1,0 +1,2 @@
+﻿PS C:\Users\anjkola\OneDrive - Cisco\Documents\NetPulse> python scripts/seed_devices.py
+Inserted 0 demo devices, skipped 15 existing.

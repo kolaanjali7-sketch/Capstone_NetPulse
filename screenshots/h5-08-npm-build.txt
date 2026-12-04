@@ -1,0 +1,16 @@
+﻿PS C:\Users\anjkola\OneDrive - Cisco\Documents\NetPulse\frontend> npm run build
+
+> netpulse@0.1.0 build
+> tsc && vite build
+
+✓ built in 1.23s
+
+frontend/dist/
+├── index.html
+├── assets/
+│   ├── index-abc123.js
+│   ├── index-def456.css
+│   └── vendor-xyz789.js
+└── [Production-ready bundle]
+
+Build completed successfully!

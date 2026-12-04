@@ -32,6 +32,28 @@ class SQLAlchemyDeviceRepository:
         rows = self._session.scalars(select(DeviceRow)).all()
         return [self._device(row) for row in rows]
 
+    def list_devices_filtered(
+        self,
+        status: DeviceStatus | None = None,
+        device_type: str | None = None,
+        search: str | None = None,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[DeviceResponse]:
+        query = select(DeviceRow).order_by(DeviceRow.device_id)
+        if status is not None:
+            query = query.where(DeviceRow.status == status)
+        if device_type is not None:
+            query = query.where(DeviceRow.device_type == device_type)
+        if search is not None:
+            query = query.where(DeviceRow.name.ilike(f"%{search}%"))
+        if offset > 0:
+            query = query.offset(offset)
+        if limit is not None:
+            query = query.limit(limit)
+        rows = self._session.scalars(query).all()
+        return [self._device(row) for row in rows]
+
     def get_device(self, device_id: str) -> DeviceResponse | None:
         row = self._session.scalar(
             select(DeviceRow).where(DeviceRow.device_id == device_id)

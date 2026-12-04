@@ -8,6 +8,15 @@ class DeviceRepository(Protocol):
 
     def list_devices(self) -> list[DeviceResponse]: ...
 
+    def list_devices_filtered(
+        self,
+        status: DeviceStatus | None = None,
+        device_type: str | None = None,
+        search: str | None = None,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[DeviceResponse]: ...
+
     def get_device(self, device_id: str) -> DeviceResponse | None: ...
 
     def update_status(self, device_id: str, status: DeviceStatus) -> DeviceResponse: ...
