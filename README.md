@@ -171,4 +171,6 @@ See [HANDS_ON_5_FINAL_EVIDENCE.md](HANDS_ON_5_FINAL_EVIDENCE.md) for complete ve
 
 Hands-on 6: React Device Management (Form + Search/Filters)
 Complete implementation of device registration form and search/filter UI integrated with the FastAPI backend. 
-See [HANDS_ON_6_FINAL_EVIDENCE.md](HANDS_ON_6_FINAL_EVIDENCE.md) for complete verification report with test results and component documentation.
+See [HANDS_ON_6_FINAL_EVIDENCE.md](HANDS_ON_6_FINAL_EVIDENCE.md) for complete verification report, 
+[HANDS_ON_6_SCREENSHOTS_EVIDENCE.md](HANDS_ON_6_SCREENSHOTS_EVIDENCE.md) for visual evidence from Swagger UI, 
+and [COMPLETION_SUMMARY.md](COMPLETION_SUMMARY.md) for the full project overview (Hands-on 1-6).
