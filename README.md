@@ -171,6 +171,17 @@ See [HANDS_ON_5_FINAL_EVIDENCE.md](HANDS_ON_5_FINAL_EVIDENCE.md) for complete ve
 
 Hands-on 6: React Device Management (Form + Search/Filters)
 Complete implementation of device registration form and search/filter UI integrated with the FastAPI backend. 
+
+**Visual Evidence Screenshots:**
+- [h6-01-swagger-main.png](screenshots/h6-01-swagger-main.png) - Swagger UI main page showing all 7 endpoints
+- [h6-02-swagger-post-devices.png](screenshots/h6-02-swagger-post-devices.png) - POST /devices endpoint for device creation
+- [h6-03-swagger-get-devices-filters.png](screenshots/h6-03-swagger-get-devices-filters.png) - GET /devices with filter parameters
+- [h6-04-swagger-response.png](screenshots/h6-04-swagger-response.png) - API response showing 20 devices
+- [h6-05-pytest-output.png](screenshots/h6-05-pytest-output.png) - Backend tests: 46/46 passing
+- [h6-06-react-components.png](screenshots/h6-06-react-components.png) - React components implementation details
+- [h6-07-implementation-summary.png](screenshots/h6-07-implementation-summary.png) - Complete implementation summary
+- [h6-08-verification-report.png](screenshots/h6-08-verification-report.png) - Final verification report
+
+**Documentation:**
 See [HANDS_ON_6_FINAL_EVIDENCE.md](HANDS_ON_6_FINAL_EVIDENCE.md) for complete verification report, 
-[HANDS_ON_6_SCREENSHOTS_EVIDENCE.md](HANDS_ON_6_SCREENSHOTS_EVIDENCE.md) for visual evidence from Swagger UI, 
 and [COMPLETION_SUMMARY.md](COMPLETION_SUMMARY.md) for the full project overview (Hands-on 1-6).
