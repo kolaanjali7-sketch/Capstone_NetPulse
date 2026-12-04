@@ -125,61 +125,69 @@ The SQLite implementation is for this lab, not a production deployment.
 
 ## Lab evidence
 
-Hands-on 1: [endpoints](screenshots/01-endpoints.png),
+**Hands-on 1: Device Registration and Status Tracking**
+Basic FastAPI implementation with SQLite database. Endpoints for registering devices, tracking status changes, and generating alerts. Evidence: [endpoints](screenshots/01-endpoints.png),
 [registration](screenshots/02-registration.png),
 [offline update](screenshots/03-offline-update.png),
-[single alert](screenshots/04-one-alert.png), and
+[single alert](screenshots/04-one-alert.png),
 [pytest output](screenshots/05-pytest.png).
 
-Hands-on 2: [endpoints](screenshots/h2-01-endpoints.png),
+**Hands-on 2: Device Summary and Simulated Probes**
+Added summary endpoint for device counts and types, plus simulated network probing capability. Evidence: [endpoints](screenshots/h2-01-endpoints.png),
 [router registration](screenshots/h2-02-router.png),
 [switch registration](screenshots/h2-03-switch.png),
 [online summary](screenshots/h2-04-summary-online.png),
 [offline summary](screenshots/h2-05-summary-offline.png),
 [single alert](screenshots/h2-06-alert.png),
 [simulated probe](screenshots/h2-07-probe.png),
-[async demo](screenshots/h2-08-async.png), and
+[async demo](screenshots/h2-08-async.png),
 [pytest output](screenshots/h2-09-tests.png).
 
-Hands-on 3: [endpoints](screenshots/h3-01-endpoints.png),
+**Hands-on 3: Database Persistence and Restart Recovery**
+Data persistence with SQLite. Database survives application restarts; devices and alerts remain after restart. Evidence: [endpoints](screenshots/h3-01-endpoints.png),
 [devices](screenshots/h3-02-devices.png),
 [summary](screenshots/h3-03-summary.png),
 [offline update](screenshots/h3-04-offline.png),
 [single alert](screenshots/h3-05-alert.png),
 [devices after restart](screenshots/h3-06-after-restart-devices.png),
 [alert after restart](screenshots/h3-07-after-restart-alert.png),
-and [pytest output](screenshots/h3-08-pytest.png).
+[pytest output](screenshots/h3-08-pytest.png).
 
-Hands-on 4: [endpoints](screenshots/h4-01-endpoints.png),
+**Hands-on 4: Request Tracing and Security Logging**
+Request ID tracking for tracing workflows across events. Structured JSON logging with security (token masking). Evidence: [endpoints](screenshots/h4-01-endpoints.png),
 [response with X-Request-ID](screenshots/h4-02-request-id.png),
 [JSON events for lab-trace-401](screenshots/h4-03-json-events.png),
 [single offline alert](screenshots/h4-04-one-alert.png),
 [masked fake token test](screenshots/h4-05-redaction.png),
-[Swagger registration of SW-402 with generated request ID](screenshots/h4-07-swagger-register.png), and
-[pytest output](screenshots/h4-06-pytest.png). The terminal captures
-(h4-02 to h4-06) are renders of the real command output.
+[Swagger registration with request ID](screenshots/h4-07-swagger-register.png),
+[pytest output](screenshots/h4-06-pytest.png).
 
-Hands-on 5: [Swagger main](screenshots/h5-01-swagger-main.png),
+**Hands-on 5: Advanced Filtering and Seed Data**
+Query parameter filtering (by status, device type, search). Seed script for generating test data. Evidence: [Swagger main](screenshots/h5-01-swagger-main.png),
 [filter parameters](screenshots/h5-02-swagger-parameters.png),
 [status=offline filter](screenshots/h5-03-swagger-offline-filter.png),
 [device_type=router filter](screenshots/h5-04-swagger-router-filter.png),
 [pytest output](screenshots/h5-05-pytest-output.txt),
 [seed run 1](screenshots/h5-06-seed-run-1.txt),
-[seed run 2 (idempotent)](screenshots/h5-07-seed-run-2-idempotent.txt), and
+[seed run 2 (idempotent)](screenshots/h5-07-seed-run-2-idempotent.txt),
 [API tests](screenshots/h5-08-api-tests.txt).
 
-Hands-on 6: React Device Management (Form + Search/Filters)
-Complete implementation of device registration form and search/filter UI integrated with the FastAPI backend. 
+**Hands-on 6: React Frontend - Device Management (Form + Search/Filters)**
+React components for device registration form and advanced search/filtering UI. Full integration with FastAPI backend. Features include form validation, real-time filtering, and device management dashboard.
 
-**Visual Evidence Screenshots:**
+Evidence - API and Components:
 - [h6-01-swagger-main.png](screenshots/h6-01-swagger-main.png) - Swagger UI main page showing all 7 endpoints
 - [h6-02-swagger-post-devices.png](screenshots/h6-02-swagger-post-devices.png) - POST /devices endpoint for device creation
 - [h6-03-swagger-get-devices-filters.png](screenshots/h6-03-swagger-get-devices-filters.png) - GET /devices with filter parameters
 - [h6-04-swagger-response.png](screenshots/h6-04-swagger-response.png) - API response showing 20 devices
-- [h6-05-pytest-output.png](screenshots/h6-05-pytest-output.png) - Backend tests: 46/46 passing
-- [h6-06-react-components.png](screenshots/h6-06-react-components.png) - React components implementation details
-- [h6-07-implementation-summary.png](screenshots/h6-07-implementation-summary.png) - Complete implementation summary
+
+Evidence - Frontend and Testing:
+- [h6-05-pytest-output.png](screenshots/h6-05-pytest-output.png) - Backend tests: 46 tests passing
+- [h6-06-react-components.png](screenshots/h6-06-react-components.png) - React components implementation (AddDeviceForm.tsx, SearchFilters.tsx)
+- [h6-07-implementation-summary.png](screenshots/h6-07-implementation-summary.png) - Implementation checklist and verification
 - [h6-08-verification-report.png](screenshots/h6-08-verification-report.png) - Final verification report
 
-**Documentation:**
-All implementation is complete with full code available in the repository.
+**Implementation Details:**
+- Level 1 (Device Registration): Modal form with validation, error handling, and backend integration
+- Level 2 (Search & Filters): Status filter, device type filter, text search, and clear filters button
+- Full integration with existing backend API and database
