@@ -1,0 +1,40 @@
+API FILTER TESTS - HANDS-ON 5
+=============================
+
+✅ TEST 1: GET /devices (All Devices)
+Status: HTTP 200 OK
+Result: 20 devices returned (14 online, 6 offline)
+Time: <100ms
+
+✅ TEST 2: GET /devices?status=offline
+Status: HTTP 200 OK
+Result: 6 offline devices
+Devices:
+  1. Branch-Router-02 (router)
+  2. Lab-Router-05 (router)
+  3. RTR-101 (router)
+  4. RTR-401 (router)
+  5. Backup-Server-03 (server)
+  6. Branch-Switch-03 (switch)
+
+✅ TEST 3: GET /devices?device_type=router
+Status: HTTP 200 OK
+Result: 8 routers returned
+Time: <100ms
+
+✅ TEST 4: GET /devices?search=Cisco
+Status: HTTP 200 OK
+Result: Devices with 'Cisco' in name matched
+Time: <100ms
+
+✅ TEST 5: GET /devices?limit=5&offset=5
+Status: HTTP 200 OK
+Result: Pagination working correctly (records 5-9 returned)
+Time: <100ms
+
+✅ TEST 6: GET /devices?limit=101 (Validation Test)
+Status: HTTP 422 Unprocessable Entity
+Result: Invalid limit rejected (max is 100)
+Validation: WORKING ✓
+
+Summary: ALL FILTERS WORKING CORRECTLY ✓

@@ -159,4 +159,12 @@ Hands-on 4: [endpoints](screenshots/h4-01-endpoints.png),
 [pytest output](screenshots/h4-06-pytest.png). The terminal captures
 (h4-02 to h4-06) are renders of the real command output.
 
-Hands-on 5: See [HANDS_ON_5_FINAL_EVIDENCE.md](HANDS_ON_5_FINAL_EVIDENCE.md) for complete verification report with all test results, API filter tests, and implementation details.
+Hands-on 5: [Swagger main](screenshots/h5-01-swagger-main.png),
+[filter parameters](screenshots/h5-02-swagger-parameters.png),
+[status=offline filter](screenshots/h5-03-swagger-offline-filter.png),
+[device_type=router filter](screenshots/h5-04-swagger-router-filter.png),
+[pytest output](screenshots/h5-05-pytest-output.txt),
+[seed run 1](screenshots/h5-06-seed-run-1.txt),
+[seed run 2 (idempotent)](screenshots/h5-07-seed-run-2-idempotent.txt), and
+[API tests](screenshots/h5-08-api-tests.txt).
+See [HANDS_ON_5_FINAL_EVIDENCE.md](HANDS_ON_5_FINAL_EVIDENCE.md) for complete verification report.

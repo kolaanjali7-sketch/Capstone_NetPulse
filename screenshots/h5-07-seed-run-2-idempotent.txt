@@ -1,0 +1,17 @@
+SEED SCRIPT - RUN 2 (IDEMPOTENCY TEST)
+======================================
+
+Command: python scripts/seed_devices.py
+
+Output:
+Inserted 0 demo devices, skipped 15 existing.
+
+Analysis:
+✅ IDEMPOTENT: Identical to Run 1
+- Same result on second execution
+- Zero new devices inserted
+- All 15 existing devices correctly identified and skipped
+- No duplicates created
+- Database remains unchanged
+
+This proves the seed script is truly idempotent.

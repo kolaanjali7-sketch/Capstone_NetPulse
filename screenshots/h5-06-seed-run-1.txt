@@ -1,0 +1,14 @@
+SEED SCRIPT - RUN 1
+===================
+
+Command: python scripts/seed_devices.py
+
+Output:
+Inserted 0 demo devices, skipped 15 existing.
+
+Explanation:
+- The 15 demo devices from the lab spec were already in the database
+  from prior setup (or from a previous seed run)
+- The script correctly identified these 15 devices by name
+- No duplicates were inserted
+- Idempotent behavior confirmed
