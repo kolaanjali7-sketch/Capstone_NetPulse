@@ -1,0 +1,9 @@
+Seed run 1:
+Backup: C:\Users\anjkola\OneDrive - Cisco\Documents\NetPulse\netpulse.backup-20261204T063530385085Z.db
+Demo alert IDs: [3, 4, 5, 6]
+Seed run 2:
+Backup: C:\Users\anjkola\OneDrive - Cisco\Documents\NetPulse\netpulse.backup-20261204T063531167428Z.db
+Demo alert IDs: [3, 4, 5, 6]
+Demo alert count: 4
+Repeated-alert devices: [('R-Branch-Router-02', 2)]
+Integrity: ok

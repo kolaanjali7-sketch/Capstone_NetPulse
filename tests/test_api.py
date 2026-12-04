@@ -69,6 +69,7 @@ def test_openapi_contract(client: TestClient) -> None:
         "/devices/{device_id}/probe": {"get"},
         "/alerts": {"get"},
         "/health": {"get"},
+        "/analytics/devices": {"get"},
     }
     assert "409" in paths["/devices"]["post"]["responses"]
     assert "404" in paths["/devices/{device_id}"]["get"]["responses"]

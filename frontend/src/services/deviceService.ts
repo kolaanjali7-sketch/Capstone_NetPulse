@@ -1,4 +1,4 @@
-import { Device } from "../types";
+import { Device, DeviceAnalytics } from "../types";
 
 export interface DeviceCreate {
   device_id: string;
@@ -18,6 +18,14 @@ export interface FetchDevicesParams {
 
 class DeviceService {
   private baseUrl = "/devices";
+
+  async fetchAnalytics(): Promise<DeviceAnalytics> {
+    const response = await fetch("/analytics/devices");
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
+    return response.json();
+  }
 
   async fetchDevices(params?: FetchDevicesParams): Promise<Device[]> {
     try {

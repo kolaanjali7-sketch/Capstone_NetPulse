@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { Device } from "./types";
+import { Device, DeviceAnalytics } from "./types";
 import { deviceService, FetchDevicesParams } from "./services/deviceService";
 import { AddDeviceForm } from "./components/AddDeviceForm";
 import { SearchFilters } from "./components/SearchFilters";
 
 export function Dashboard() {
-  const [allDevices, setAllDevices] = useState<Device[]>([]);
+  const [analytics, setAnalytics] = useState<DeviceAnalytics | null>(null);
+  const [analyticsLoading, setAnalyticsLoading] = useState(true);
+  const [analyticsError, setAnalyticsError] = useState<string | null>(null);
   const [filteredDevices, setFilteredDevices] = useState<Device[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -21,6 +23,10 @@ export function Dashboard() {
     fetchDevices();
   }, [search, status, deviceType]);
 
+  useEffect(() => {
+    fetchAnalytics();
+  }, []);
+
   const fetchDevices = async () => {
     try {
       setLoading(true);
@@ -34,10 +40,6 @@ export function Dashboard() {
       const data = await deviceService.fetchDevices(params);
       setFilteredDevices(data);
       
-      // Also fetch all devices for summary cards (without filters)
-      if (!search && !status && !deviceType) {
-        setAllDevices(data);
-      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load devices");
       setFilteredDevices([]);
@@ -46,19 +48,23 @@ export function Dashboard() {
     }
   };
 
-  const fetchAllDevices = async () => {
+  const fetchAnalytics = async () => {
     try {
-      const data = await deviceService.fetchDevices();
-      setAllDevices(data);
+      setAnalyticsLoading(true);
+      setAnalyticsError(null);
+      setAnalytics(await deviceService.fetchAnalytics());
     } catch (err) {
-      console.error("Failed to fetch all devices:", err);
+      setAnalytics(null);
+      setAnalyticsError(err instanceof Error ? err.message : "Failed to load analytics");
+    } finally {
+      setAnalyticsLoading(false);
     }
   };
 
-  const handleDeviceAdded = (newDevice: Device) => {
+  const handleDeviceAdded = (_newDevice: Device) => {
     setShowAddForm(false);
     // Refresh both lists
-    fetchAllDevices();
+    fetchAnalytics();
     fetchDevices();
   };
 
@@ -67,10 +73,6 @@ export function Dashboard() {
     setStatus("");
     setDeviceType("");
   };
-
-  // Calculate summary from ALL devices (not filtered)
-  const online = allDevices.filter((d) => d.status === "online").length;
-  const offline = allDevices.filter((d) => d.status === "offline").length;
 
   return (
     <div className="container">
@@ -93,25 +95,62 @@ export function Dashboard() {
       )}
 
       {error && <div className="error">Error: {error}</div>}
+      {analyticsError && <div className="error" role="alert">Analytics error: {analyticsError}</div>}
 
       <div className="summary-cards">
         <div className="card">
           <h2>Total Devices</h2>
-          <div className="number">{allDevices.length}</div>
+          <div className="number">{analytics?.total_devices ?? "—"}</div>
         </div>
         <div className="card">
           <h2>Online</h2>
           <div className="number" style={{ color: "#28a745" }}>
-            {online}
+            {analytics?.online_count ?? "—"}
           </div>
         </div>
         <div className="card">
           <h2>Offline</h2>
           <div className="number" style={{ color: "#dc3545" }}>
-            {offline}
+            {analytics?.offline_count ?? "—"}
           </div>
         </div>
       </div>
+
+      {analyticsLoading ? <div className="loading">Loading analytics...</div> : analytics && (
+        <div className="analytics-grid">
+          <section className="analytics-panel">
+            <h2>Device Analytics</h2>
+            {analytics.by_type.length === 0 ? <p>No devices yet.</p> : analytics.by_type.map((group) => (
+              <div className="device-bar" key={group.device_type}>
+                <div className="bar-label"><strong>{group.device_type}</strong><span>{group.online} online / {group.offline} offline</span></div>
+                <div className="bar-track" aria-label={`${group.device_type}: ${group.online} online, ${group.offline} offline`}>
+                  <div className="bar-online" style={{ width: `${group.online / group.total * 100}%` }} />
+                  <div className="bar-offline" style={{ width: `${group.offline / group.total * 100}%` }} />
+                </div>
+              </div>
+            ))}
+          </section>
+          <section className="analytics-panel">
+            <h2>Alert Analytics</h2>
+            <p><strong>{analytics.total_alerts}</strong> total alerts &nbsp; | &nbsp; <strong>{analytics.repeated_alert_devices.length}</strong> repeated-alert devices</p>
+            <h3>Repeated alerts</h3>
+            {analytics.repeated_alert_devices.length === 0 ? <p>No repeated-alert devices.</p> : (
+              <div className="table-scroll"><table><thead><tr><th>Device</th><th>Name</th><th>Alerts</th></tr></thead>
+                <tbody>{analytics.repeated_alert_devices.map((device) => (
+                  <tr key={device.device_id}><td>{device.device_id}</td><td>{device.name}</td><td>{device.alert_count}</td></tr>
+                ))}</tbody></table></div>
+            )}
+            <h3>Latest alert per device</h3>
+            {analytics.latest_alerts.length === 0 ? <p>No alerts yet.</p> : (
+              <div className="latest-alerts">{analytics.latest_alerts.map((alert) => (
+                <article className="alert-card" key={alert.id}>
+                  <strong>{alert.name} ({alert.device_id})</strong><p>{alert.message}</p><time dateTime={alert.timestamp}>{new Date(alert.timestamp).toLocaleString()}</time>
+                </article>
+              ))}</div>
+            )}
+          </section>
+        </div>
+      )}
 
       <SearchFilters
         search={search}
@@ -163,3 +202,4 @@ export function Dashboard() {
       )}
     </div>
   );
+}

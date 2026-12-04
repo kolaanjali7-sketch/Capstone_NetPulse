@@ -52,6 +52,85 @@ database (without deleting NetPulse data), run:
 python -m examples.sqlite_crud_demo
 ```
 
+## Hands-on 7: device and alert analytics
+
+Start the API as above. In a separate terminal, install Node.js and run:
+
+```powershell
+cd frontend
+npm install
+npm run build
+npm run dev
+```
+
+Open the Vite URL. The development proxy uses `http://127.0.0.1:8000` by
+default; set `NETPULSE_API_TARGET` before starting Vite to use a different
+local API address. The analytics and summary cards are independent of inventory
+filters and refresh after registration.
+
+`GET /analytics/devices` is read-only. For example, an empty database returns:
+
+```json
+{
+  "total_devices": 0, "online_count": 0, "offline_count": 0,
+  "by_type": [], "by_status": {}, "total_alerts": 0,
+  "alerts_per_device": [], "repeated_alert_devices": [], "latest_alerts": []
+}
+```
+
+The actual tables are `devices(device_id, name, device_type, ip_address,
+status)` and `alerts(id, device_id, message, timestamp)`. The join uses
+`alerts.device_id = devices.device_id`; the current schema does not enforce a
+foreign key. `total_alerts` counts all alerts, including any orphaned rows,
+while per-device and latest-alert results include only matching devices.
+The left join includes devices with zero alerts. Grouping by device type and
+status supplies the bars, and an inner join, `GROUP BY`, and `HAVING
+COUNT(alerts.id) > 1` find repeat offenders. A correlated subquery uses
+`AND`/`OR` comparisons to select the latest alert per device, breaking equal
+timestamps by the highest ID, and the final results are ordered newest first.
+The timestamp comparison assumes the application's UTC ISO-8601 timestamp
+format; normalize any externally inserted timestamps to UTC before importing.
+
+On the small local database, `EXPLAIN QUERY PLAN` showed an automatic covering
+index for the left join, a scan of alerts and a temporary grouping B-tree for
+the inner join, and correlated scans for the latest-alert subquery. No index
+was added for this small dataset; re-evaluate an index on alert device and
+timestamp when data volume and measured workload justify a schema change.
+
+### Reversible demo alerts
+
+The seed requires at least one existing device. It creates up to four marked
+alerts, including two for one device; with fewer than three devices it creates
+fewer alerts. It never changes devices or unmarked alerts. Each invocation
+first creates a timestamped SQLite backup beside the database and prints its
+path. Backups and the database are ignored by Git.
+
+```powershell
+python -m scripts.seed_alerts
+python -m scripts.seed_alerts          # same IDs, no duplicates
+python -m scripts.seed_alerts --cleanup  # removes only exact demo markers
+```
+
+For another existing database, pass `--database <path>` on each command.
+Keep the backup securely: it contains the same local data as the database.
+To restore it, stop all application writers, verify the backup, and replace
+the database only after deciding to discard changes made since the backup.
+The cleanup command is preferred when only the demo alerts should be removed.
+
+In the recorded run, the database retained its two existing alerts and gained
+demo IDs 3-6. It contained 20 devices (14 online, 6 offline), six total alerts,
+and one repeated-alert device (`R-Branch-Router-02`, two alerts). These values
+depend on local data, not fixed fixtures. The pre-seed backup was
+`netpulse.backup-20261204T063010423970Z.db`.
+
+Evidence: [Swagger response](screenshots/h7-swagger-analytics.png),
+[dashboard summary](screenshots/h7-dashboard.png),
+[device and alert analytics](screenshots/h7-analytics-details.png),
+[pytest screenshot](screenshots/h7-pytest.png),
+[pytest output](screenshots/h7-pytest-output.txt),
+[repeated seed and query results](screenshots/h7-seed-verification.txt),
+and [frontend build](screenshots/h7-frontend-build.txt).
+
 ## Database and runtime
 
 The app creates `netpulse.db` in the project root on startup. It is local data

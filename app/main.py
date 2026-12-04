@@ -10,6 +10,7 @@ from app.db import models
 from app.db.database import engine
 from app.logging_config import configure_logging
 from app.middleware.request_id import request_id_middleware
+from app.routes.analytics import router as analytics_router
 from app.routes.devices import router
 from app.services.device_service import DeviceAlreadyExistsError, DeviceNotFoundError
 
@@ -52,3 +53,4 @@ async def device_not_found_handler(
 
 
 app.include_router(router)
+app.include_router(analytics_router)
