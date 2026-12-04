@@ -168,3 +168,6 @@ Hands-on 5: [Swagger main](screenshots/h5-01-swagger-main.png),
 [seed run 2 (idempotent)](screenshots/h5-07-seed-run-2-idempotent.txt), and
 [API tests](screenshots/h5-08-api-tests.txt).
 See [HANDS_ON_5_FINAL_EVIDENCE.md](HANDS_ON_5_FINAL_EVIDENCE.md) for complete verification report.
+
+Hands-on 6: React Device Management (Form + Search/Filters)
+Complete implementation of device registration form and search/filter UI integrated with the FastAPI backend. See [HANDS_ON_6_IMPLEMENTATION.md](HANDS_ON_6_IMPLEMENTATION.md) for full verification report, component descriptions, and testing procedures.
