@@ -1,0 +1,35 @@
+{% extends "devices/base.html" %}
+{% block title %}Devices | NetPulse{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>Device inventory</h1><p>Search and filter the network inventory.</p></div>
+  <a class="button" href="{% url 'admin:devices_device_add' %}">+ Add Device</a>
+</div>
+<section class="panel">
+  <form method="get" class="filters">
+    <div><label for="search">Search</label><input id="search" name="search" value="{{ search }}" placeholder="Name, ID, IP or location"></div>
+    <div><label for="device_type">Device type</label><select id="device_type" name="device_type">
+      <option value="">All types</option>
+      {% for value, label in device_types %}<option value="{{ value }}"{% if device_type == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></div>
+    <div><label for="status">Status</label><select id="status" name="status">
+      <option value="">All statuses</option>
+      {% for value, label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></div>
+    <button class="button" type="submit">Apply Filters</button>
+    <a class="button secondary" href="{% url 'devices:device_list' %}">Clear Filters</a>
+  </form>
+</section>
+<section class="panel">
+  {% if devices %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Device ID</th><th>Name</th><th>Type</th><th>IP Address</th><th>Status</th><th>Location</th><th>Created</th></tr></thead>
+      <tbody>{% for device in devices %}
+        <tr><td>{{ device.device_id }}</td><td>{{ device.device_name }}</td><td>{{ device.get_device_type_display }}</td><td>{{ device.ip_address }}</td><td><span class="status {{ device.status|lower }}">{{ device.get_status_display }}</span></td><td>{{ device.location }}</td><td>{{ device.created_at|date:"Y-m-d" }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+  {% else %}<p>No devices found.</p>{% endif %}
+</section>
+{% endblock %}
