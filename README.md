@@ -159,46 +159,4 @@ Hands-on 4: [endpoints](screenshots/h4-01-endpoints.png),
 [pytest output](screenshots/h4-06-pytest.png). The terminal captures
 (h4-02 to h4-06) are renders of the real command output.
 
-Hands-on 5: [pytest output](screenshots/h5-01-pytest.png),
-[seed first run](screenshots/h5-02-seed-first.png),
-[seed second run (idempotent)](screenshots/h5-03-seed-second.png),
-[Swagger GET /devices](screenshots/h5-04-swagger-devices.png),
-[Swagger GET /devices?status=offline](screenshots/h5-05-swagger-offline.png),
-[API test results](screenshots/h5-06-api-tests.png),
-[React dashboard](screenshots/h5-07-dashboard.png), and
-[npm build output](screenshots/h5-08-npm-build.png).
-
-### Hands-on 5 Summary
-
-**Objective**: Verify advanced FastAPI filtering/pagination, seed 15 demo devices, and build a React dashboard.
-
-**Completed**:
-
-1. **Backend Enhancements**: GET /devices now supports optional query parameters:
-   - `?status=online|offline` - Filter by device status
-   - `?device_type=router|switch|server` - Filter by type
-   - `?search=<text>` - Case-insensitive search on name or IP
-   - `?limit=1-100` - Pagination size (validates range, returns 422 if invalid)
-   - `?offset=>=0` - Pagination start (validates range, returns 422 if invalid)
-   - Results sorted by device_id before pagination
-
-2. **Seed Script**: Created `scripts/seed_devices.py` with 15 exact demo devices from lab spec.
-   - Idempotent: identifies existing devices by name, skips on repeated runs
-   - First run inserts all 15 devices (or skips if already present)
-   - Second run skips all 15 (no duplicates created)
-   - Reports inserted and skipped counts
-
-3. **React Dashboard**: Created frontend with TypeScript + Vite
-   - Fetches GET /devices when component mounts
-   - Displays 3 summary cards: Total Devices, Online Count, Offline Count
-   - Shows device inventory table (ID, Name, Type, IP, Status)
-   - Handles loading, error, and empty states
-   - Vite proxy configured for FastAPI at http://127.0.0.1:8000
-
-4. **Testing Results**:
-   - All 25 pytest tests pass
-   - Device summary: 20 total (14 online, 6 offline)
-   - Filtering verified: status filter, type filter, search, pagination
-   - Idempotent seeding verified: no duplicates on repeated runs
-
-**Database State**: 20 devices (15 from Hands-on 5 seed + 5 from previous labs)
+Hands-on 5: See [HANDS_ON_5_FINAL_EVIDENCE.md](HANDS_ON_5_FINAL_EVIDENCE.md) for complete verification report with all test results, API filter tests, and implementation details.
