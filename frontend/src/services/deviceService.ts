@@ -1,4 +1,5 @@
 import { Device, DeviceAnalytics } from "../types";
+import { apiRequest } from "./api";
 
 export interface DeviceCreate {
   device_id: string;
@@ -16,66 +17,38 @@ export interface FetchDevicesParams {
   offset?: number;
 }
 
-class DeviceService {
-  private baseUrl = "/devices";
+export class DeviceService {
+  constructor(private token: string, private onUnauthorized: () => void) {}
 
-  async fetchAnalytics(): Promise<DeviceAnalytics> {
-    const response = await fetch("/analytics/devices");
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-    }
-    return response.json();
+  private request<T>(path: string, options: RequestInit = {}): Promise<T> {
+    return apiRequest<T>(path, options, this.token, this.onUnauthorized);
   }
 
-  async fetchDevices(params?: FetchDevicesParams): Promise<Device[]> {
-    try {
-      const queryParams = new URLSearchParams();
-      if (params?.search) queryParams.append("search", params.search);
-      if (params?.status) queryParams.append("status", params.status);
-      if (params?.device_type) queryParams.append("device_type", params.device_type);
-      if (params?.limit) queryParams.append("limit", params.limit.toString());
-      if (params?.offset !== undefined) queryParams.append("offset", params.offset.toString());
-
-      const url = queryParams.toString()
-        ? `${this.baseUrl}?${queryParams.toString()}`
-        : this.baseUrl;
-
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
-      const data = await response.json();
-      return Array.isArray(data) ? data : [];
-    } catch (error) {
-      console.error("Failed to fetch devices:", error);
-      throw error;
-    }
+  fetchAnalytics(): Promise<DeviceAnalytics> {
+    return this.request("/analytics/devices");
   }
 
-  async createDevice(device: DeviceCreate): Promise<Device> {
-    try {
-      const response = await fetch(this.baseUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(device),
-      });
+  fetchDevices(params: FetchDevicesParams = {}): Promise<Device[]> {
+    const query = new URLSearchParams();
+    if (params.search) query.set("search", params.search);
+    if (params.status) query.set("status", params.status);
+    if (params.device_type) query.set("device_type", params.device_type);
+    if (params.limit !== undefined) query.set("limit", String(params.limit));
+    if (params.offset !== undefined) query.set("offset", String(params.offset));
+    return this.request(`/devices${query.size ? `?${query}` : ""}`);
+  }
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        const errorMessage =
-          errorData?.detail || `HTTP ${response.status}: ${response.statusText}`;
-        throw new Error(errorMessage);
-      }
+  createDevice(device: DeviceCreate): Promise<Device> {
+    return this.request("/devices", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(device),
+    });
+  }
 
-      const data = await response.json();
-      return data as Device;
-    } catch (error) {
-      console.error("Failed to create device:", error);
-      throw error;
-    }
+  updateStatus(deviceId: string, status: Device["status"]): Promise<Device> {
+    return this.request(`/devices/${encodeURIComponent(deviceId)}/status`, {
+      method: "PATCH", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
   }
 }
-
-export const deviceService = new DeviceService();

@@ -12,15 +12,17 @@ project root:
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python -m uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload --port 8001
 ```
 
-Open http://127.0.0.1:8000/docs for Swagger UI. Run tests in another terminal
+Open http://127.0.0.1:8001/docs for Swagger UI. Run tests in another terminal
 with `python -m pytest -q`. If PowerShell activation is restricted, use
 `.\.venv\Scripts\python.exe` instead of activating the environment.
 
 ## Swagger walkthrough
 
+First sign in via `POST /auth/login` and use the returned Bearer token in
+Swagger's Authorize dialog. The following writes require an admin account.
 After a fresh server start, submit this to `POST /devices`:
 
 ```json
@@ -58,6 +60,60 @@ The app creates `netpulse.db` in the project root on startup. It is local data
 and is ignored by Git. Each request uses one SQLAlchemy session; a successful
 request commits, while an exception rolls back both status changes and alerts.
 Tests use isolated temporary databases, not the local app database.
+
+## Hands-on 9: authentication and demo users
+
+Back up `netpulse.db` before schema changes. Startup uses
+`Base.metadata.create_all()` to add the `users` table without replacing devices
+or alerts; it does not migrate existing tables. The API generates a random
+signing key in the ignored local `.env` if no `JWT_SECRET_KEY` is configured.
+Keep this file private, retain the key across restarts, and use secure secret
+management in deployment. An explicitly configured key must be at least 32
+characters.
+
+Set `DEMO_ADMIN_PASSWORD` and `DEMO_VIEWER_PASSWORD` in the local `.env` (each
+at least 12 characters). Do not paste passwords into chat or commit them. The
+file may already contain the generated signing key; do not overwrite it. Then:
+
+```powershell
+python -m scripts.seed_users
+python -m scripts.seed_users
+python -m pytest -q
+$env:NETPULSE_API_TARGET = "http://127.0.0.1:8001"
+cd frontend
+npm run build
+npm run dev
+```
+
+The seed creates missing `admin` and `viewer` users; existing users are skipped,
+not reset. In the Vite dashboard sign in, then log out to switch roles. Refreshing
+requires login again because the access token and profile live only in memory.
+The dashboard mounts and requests data only after login.
+
+| Route | Anonymous | Viewer | Admin |
+| --- | --- | --- | --- |
+| Health, login, local docs | Public | Public | Public |
+| `/auth/me`, device, alert, analytics and simulated probe reads | 401 | Allowed | Allowed |
+| Register device, update status | 401 | 403 | Allowed |
+
+Argon2 hashes passwords for storage and verification; HS256 signs JWTs so the
+API can detect changes to token claims. Tokens expire after 30 minutes. The
+API checks the current user's active state and role on each request; UI
+controls are not the authorization boundary.
+
+See [SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md) for verified controls.
+This local HTTP demo has no MFA, refresh tokens, revocation, password reset or
+production rate limiting. Use HTTPS and deployment secret management before
+real-world use.
+
+Evidence: [login screen](screenshots/h9-login.png),
+[admin dashboard](screenshots/h9-admin-dashboard.png),
+[viewer dashboard](screenshots/h9-viewer-dashboard.png),
+[API and seed checks](screenshots/h9-api-evidence.txt),
+[isolated live API writes](screenshots/h9-isolated-live-api.txt),
+[browser error handling checks](screenshots/h9-browser-checks.txt),
+[backend tests](screenshots/h9-pytest-output.txt), and
+[frontend build](screenshots/h9-frontend-build.txt).
 
 Uvicorn is the ASGI server and FastAPI is the ASGI application. ASGI supports
 async endpoints such as the simulated probe. Its synchronous database lookup

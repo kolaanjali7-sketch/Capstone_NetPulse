@@ -10,16 +10,16 @@ from app.repositories.sqlalchemy_device_repository import SQLAlchemyDeviceReposi
 from app.services.device_service import DeviceService
 
 
-def test_persistence_across_sessions_and_app_restarts(database):
+def test_persistence_across_sessions_and_app_restarts(database, admin_token):
     device = {
         "device_id": "RTR-101", "name": "Router", "device_type": "router",
         "ip_address": "192.168.10.1", "status": "online",
     }
-    with TestClient(app) as client:
+    with TestClient(app, headers={"Authorization": f"Bearer {admin_token}"}) as client:
         assert client.post("/devices", json=device).status_code == 201
         assert client.patch("/devices/RTR-101/status", json={"status": "offline"}).status_code == 200
         assert client.patch("/devices/RTR-101/status", json={"status": "offline"}).status_code == 200
-    with TestClient(app) as client:
+    with TestClient(app, headers={"Authorization": f"Bearer {admin_token}"}) as client:
         assert client.get("/devices/RTR-101").json()["status"] == "offline"
         alerts = client.get("/alerts").json()
         assert len(alerts) == 1
@@ -52,8 +52,8 @@ def test_unit_of_work_rolls_back_status_and_alert(database):
         assert service.list_alerts() == []
 
 
-def test_initial_offline_and_later_transition(database):
-    with TestClient(app) as client:
+def test_initial_offline_and_later_transition(database, admin_token):
+    with TestClient(app, headers={"Authorization": f"Bearer {admin_token}"}) as client:
         assert client.post("/devices", json={
             "device_id": "RTR-101", "name": "Router", "device_type": "router",
             "ip_address": "192.168.10.1", "status": "offline",
@@ -65,12 +65,12 @@ def test_initial_offline_and_later_transition(database):
         assert len(client.get("/alerts").json()) == 1
 
 
-def test_commit_failure_returns_error_before_response(database, monkeypatch):
+def test_commit_failure_returns_error_before_response(database, admin_token, monkeypatch):
     def fail_commit(self):
         raise RuntimeError("commit failed")
 
     monkeypatch.setattr(database.class_, "commit", fail_commit)
-    with TestClient(app, raise_server_exceptions=False) as client:
+    with TestClient(app, raise_server_exceptions=False, headers={"Authorization": f"Bearer {admin_token}"}) as client:
         response = client.post("/devices", json={
             "device_id": "RTR-101", "name": "Router", "device_type": "router",
             "ip_address": "192.168.10.1", "status": "online",

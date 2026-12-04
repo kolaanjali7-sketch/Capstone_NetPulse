@@ -3,8 +3,8 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 @pytest.fixture
-def client(database):
-    with TestClient(app) as test_client:
+def client(admin_token):
+    with TestClient(app, headers={"Authorization": f"Bearer {admin_token}"}) as test_client:
         yield test_client
 
 
@@ -70,6 +70,8 @@ def test_openapi_contract(client: TestClient) -> None:
         "/alerts": {"get"},
         "/health": {"get"},
         "/analytics/devices": {"get"},
+        "/auth/login": {"post"},
+        "/auth/me": {"get"},
     }
     assert "409" in paths["/devices"]["post"]["responses"]
     assert "404" in paths["/devices/{device_id}"]["get"]["responses"]

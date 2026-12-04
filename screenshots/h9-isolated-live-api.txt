@@ -1,0 +1,8 @@
+﻿Isolated live admin login: HTTP 200
+Isolated live viewer login: HTTP 200
+Isolated live admin registration: HTTP 201
+Isolated live admin status update: HTTP 200
+Isolated viewer write: HTTP 403; missing token: HTTP 401
+Local devices: 20 rows unchanged from pre-auth backup
+Local alerts: 6 rows unchanged from pre-auth backup
+Isolated test database cleaned up

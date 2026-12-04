@@ -15,7 +15,7 @@ def test_empty_analytics(database):
     }
 
 
-def test_analytics_groups_joins_and_latest(database):
+def test_analytics_groups_joins_and_latest(database, admin_token):
     with database.begin() as session:
         session.add_all([
             DeviceRow(device_id="r", name="Router", device_type="router", ip_address="10.0.0.1", status="online"),
@@ -27,7 +27,7 @@ def test_analytics_groups_joins_and_latest(database):
             AlertRow(device_id="s", message="switch", timestamp="2025-01-01T00:00:00+00:00"),
             AlertRow(device_id="missing", message="orphan", timestamp="2025-01-03T00:00:00+00:00"),
         ])
-    with TestClient(app) as client:
+    with TestClient(app, headers={"Authorization": f"Bearer {admin_token}"}) as client:
         response = client.get("/analytics/devices", headers={"X-Request-ID": "analytics-test"})
         assert response.status_code == 200
         assert response.headers["X-Request-ID"] == "analytics-test"

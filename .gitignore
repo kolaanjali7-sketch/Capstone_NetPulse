@@ -6,3 +6,6 @@ netpulse.db-journal
 netpulse.db-wal
 netpulse.db-shm
 netpulse.backup-*.db
+.env
+.env.*
+!.env.example

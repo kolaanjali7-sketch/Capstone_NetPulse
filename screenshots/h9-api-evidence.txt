@@ -1,0 +1,15 @@
+﻿Seed run 1:
+admin: already exists; unchanged
+viewer: already exists; unchanged
+Seed run 2:
+admin: already exists; unchanged
+viewer: already exists; unchanged
+missing token: HTTP 401 {'detail': 'Invalid credentials'}
+invalid token: HTTP 401 {'detail': 'Invalid credentials'}
+admin: login HTTP 200; profile role admin; no password hash in profile
+viewer: login HTTP 200; profile role viewer; no password hash in profile
+viewer write: HTTP 403 {'detail': 'Insufficient permissions'}
+devices: 20
+alerts: 6
+users: 2
+Active roles: admin=admin, viewer=viewer

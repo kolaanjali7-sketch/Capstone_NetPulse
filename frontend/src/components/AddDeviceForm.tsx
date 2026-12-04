@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { deviceService, DeviceCreate } from "../services/deviceService";
+import { DeviceCreate, DeviceService } from "../services/deviceService";
 import { Device } from "../types";
 
 interface AddDeviceFormProps {
+  deviceService: DeviceService;
   onDeviceAdded: (device: Device) => void;
   onClose: () => void;
 }
 
-export function AddDeviceForm({ onDeviceAdded, onClose }: AddDeviceFormProps) {
+export function AddDeviceForm({ deviceService, onDeviceAdded, onClose }: AddDeviceFormProps) {
   const [formData, setFormData] = useState<DeviceCreate>({
     device_id: "",
     name: "",

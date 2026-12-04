@@ -7,6 +7,10 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
+      "/auth": {
+        target: apiTarget,
+        changeOrigin: true,
+      },
       "/analytics": {
         target: apiTarget,
         changeOrigin: true,

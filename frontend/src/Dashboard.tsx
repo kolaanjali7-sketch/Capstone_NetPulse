@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Device, DeviceAnalytics } from "./types";
-import { deviceService, FetchDevicesParams } from "./services/deviceService";
+import { DeviceService, FetchDevicesParams } from "./services/deviceService";
 import { AddDeviceForm } from "./components/AddDeviceForm";
 import { SearchFilters } from "./components/SearchFilters";
+import { UserProfile } from "./AuthContext";
 
-export function Dashboard() {
+export function Dashboard({ user, deviceService, logout }: {
+  user: UserProfile; deviceService: DeviceService; logout: () => void;
+}) {
   const [analytics, setAnalytics] = useState<DeviceAnalytics | null>(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(true);
   const [analyticsError, setAnalyticsError] = useState<string | null>(null);
@@ -12,13 +15,25 @@ export function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
+  const [updating, setUpdating] = useState<string | null>(null);
+  const mounted = useRef(false);
+  const deviceRequest = useRef(0);
+  const analyticsRequest = useRef(0);
   
   // Filter state
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<"" | "online" | "offline">("");
   const [deviceType, setDeviceType] = useState<"" | "router" | "switch" | "server">("");
 
-  // Fetch devices whenever filters change
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      deviceRequest.current++;
+      analyticsRequest.current++;
+    };
+  }, []);
+
   useEffect(() => {
     fetchDevices();
   }, [search, status, deviceType]);
@@ -28,6 +43,7 @@ export function Dashboard() {
   }, []);
 
   const fetchDevices = async () => {
+    const request = ++deviceRequest.current;
     try {
       setLoading(true);
       setError(null);
@@ -38,26 +54,32 @@ export function Dashboard() {
       if (deviceType) params.device_type = deviceType;
       
       const data = await deviceService.fetchDevices(params);
-      setFilteredDevices(data);
+      if (mounted.current && request === deviceRequest.current) setFilteredDevices(data);
       
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load devices");
-      setFilteredDevices([]);
+      if (mounted.current && request === deviceRequest.current) {
+        setError(err instanceof Error ? err.message : "Failed to load devices");
+        setFilteredDevices([]);
+      }
     } finally {
-      setLoading(false);
+      if (mounted.current && request === deviceRequest.current) setLoading(false);
     }
   };
 
   const fetchAnalytics = async () => {
+    const request = ++analyticsRequest.current;
     try {
       setAnalyticsLoading(true);
       setAnalyticsError(null);
-      setAnalytics(await deviceService.fetchAnalytics());
+      const data = await deviceService.fetchAnalytics();
+      if (mounted.current && request === analyticsRequest.current) setAnalytics(data);
     } catch (err) {
-      setAnalytics(null);
-      setAnalyticsError(err instanceof Error ? err.message : "Failed to load analytics");
+      if (mounted.current && request === analyticsRequest.current) {
+        setAnalytics(null);
+        setAnalyticsError(err instanceof Error ? err.message : "Failed to load analytics");
+      }
     } finally {
-      setAnalyticsLoading(false);
+      if (mounted.current && request === analyticsRequest.current) setAnalyticsLoading(false);
     }
   };
 
@@ -74,21 +96,42 @@ export function Dashboard() {
     setDeviceType("");
   };
 
+  const changeStatus = async (device: Device) => {
+    setUpdating(device.device_id);
+    setError(null);
+    try {
+      await deviceService.updateStatus(device.device_id, device.status === "online" ? "offline" : "online");
+      if (mounted.current) {
+        fetchDevices();
+        fetchAnalytics();
+      }
+    } catch (err) {
+      if (mounted.current) setError(err instanceof Error ? err.message : "Failed to update status");
+    } finally {
+      if (mounted.current) setUpdating(null);
+    }
+  };
+
   return (
     <div className="container">
       <div className="header">
         <h1>NetPulse</h1>
-        <button 
+        <div className="account-controls">
+        <span>{user.username} ({user.role})</span>
+        {user.role === "admin" && <button
           className="add-device-btn" 
           onClick={() => setShowAddForm(true)}
           disabled={loading}
         >
           + Add Device
-        </button>
+        </button>}
+        <button className="logout-btn" onClick={logout}>Log out</button>
+        </div>
       </div>
       
       {showAddForm && (
         <AddDeviceForm
+          deviceService={deviceService}
           onDeviceAdded={handleDeviceAdded}
           onClose={() => setShowAddForm(false)}
         />
@@ -169,7 +212,7 @@ export function Dashboard() {
           No devices found
         </div>
       ) : (
-        <table>
+        <div className="table-scroll"><table>
           <thead>
             <tr>
               <th>Device ID</th>
@@ -177,6 +220,7 @@ export function Dashboard() {
               <th>Type</th>
               <th>IP Address</th>
               <th>Status</th>
+              {user.role === "admin" && <th>Action</th>}
             </tr>
           </thead>
           <tbody>
@@ -195,10 +239,15 @@ export function Dashboard() {
                 >
                   {device.status}
                 </td>
+                {user.role === "admin" && <td>
+                  <button disabled={updating !== null} onClick={() => changeStatus(device)}>
+                    Mark {device.status === "online" ? "offline" : "online"}
+                  </button>
+                </td>}
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </div>
   );

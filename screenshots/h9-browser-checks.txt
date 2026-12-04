@@ -1,0 +1,2 @@
+﻿Simulated 403: permission error shown; session retained
+Simulated 401: dashboard unmounted and login displayed

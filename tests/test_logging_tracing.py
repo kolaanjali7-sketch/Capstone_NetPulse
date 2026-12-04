@@ -10,6 +10,8 @@ import app.main as main_module
 from app.db.database import Base, get_session
 from app.logging_config import configure_logging, redact_sensitive
 from app.main import app
+from app.db.models import UserRow
+from app.security import create_access_token
 
 DEVICE = {
     "device_id": "RTR-201",
@@ -26,6 +28,11 @@ def client(tmp_path, monkeypatch):
     engine = create_engine(url, connect_args={"check_same_thread": False})
     Base.metadata.create_all(bind=engine)
     factory = sessionmaker(bind=engine)
+    with factory.begin() as session:
+        user = UserRow(username="trace-admin", hashed_password="unused", role="admin")
+        session.add(user)
+        session.flush()
+        token = create_access_token(user.id, user.created_at)
     monkeypatch.setattr(main_module, "engine", engine)
 
     def override_get_session():
@@ -41,7 +48,7 @@ def client(tmp_path, monkeypatch):
 
     app.dependency_overrides[get_session] = override_get_session
     try:
-        with TestClient(app) as test_client:
+        with TestClient(app, headers={"Authorization": f"Bearer {token}"}) as test_client:
             yield test_client
     finally:
         app.dependency_overrides.clear()
@@ -105,7 +112,7 @@ def test_unexpected_error_logs_error_once(client, monkeypatch, capfd) -> None:
         raise RuntimeError("boom")
 
     monkeypatch.setattr("app.services.device_service.DeviceService.list", boom)
-    with TestClient(app, raise_server_exceptions=False) as failing:
+    with TestClient(app, raise_server_exceptions=False, headers=client.headers) as failing:
         response = failing.get("/devices", headers={"X-Request-ID": "lab-trace-500"})
     assert response.status_code == 500
     events = [e for e in json_events(capfd.readouterr().out) if e.get("request_id") == "lab-trace-500"]
