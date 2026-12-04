@@ -1,0 +1,228 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║        HANDS-ON 6: SWAGGER API - POST /devices ENDPOINT DETAILS            ║
+║               Device Registration Endpoint (Add Device Form)               ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+Endpoint: POST /devices
+Description: Register Device
+Purpose: Backend endpoint that React Add Device Form will use
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+REQUEST BODY SCHEMA:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Content-Type: application/json
+
+{
+  "device_id": "string" (required) - Unique identifier for device
+  "device_type": "router" | "switch" | "server" (required) - Device type
+  "ip_address": "string" (required) - IPv4 address (e.g., 192.168.10.1)
+  "name": "string" (required) - Device name/description
+  "status": "online" | "offline" (optional) - Initial status, default: "online"
+}
+
+Example Request:
+{
+  "device_id": "RTR-101",
+  "device_type": "router",
+  "ip_address": "192.168.10.1",
+  "name": "Branch Router",
+  "status": "online"
+}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+RESPONSE SCHEMA:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Success Response (201 Created):
+{
+  "device_id": "string" - Unique identifier returned from server
+  "name": "string" - Device name
+  "device_type": "router" | "switch" | "server" - Device type
+  "ip_address": "string" - IPv4 address
+  "status": "online" | "offline" - Device status
+}
+
+Example Success Response:
+{
+  "device_id": "string",
+  "name": "string",
+  "device_type": "router",
+  "ip_address": "198.51.100.42",
+  "status": "online"
+}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+RESPONSE STATUS CODES:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ 201 Successful Response
+   - Device created successfully
+   - Returns: DeviceResponse JSON object
+   - Media Type: application/json
+
+⚠️ 409 Conflict
+   - Device ID already exists
+   - Message: "Device ID already exists"
+   - React handling: Show error message to user
+
+⚠️ 422 Validation Error
+   - Invalid input data
+   - Examples:
+     * Invalid IPv4 address format
+     * Missing required field
+     * Invalid enum value (not router|switch|server)
+     * Invalid status (not online|offline)
+   - Response includes: detail array with field-level errors
+   - React handling: Display per-field validation messages
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+VALIDATION RULES (SERVER-SIDE):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ device_id:
+  - Required (non-empty string)
+  - Unique across database
+  - Used as primary key
+
+✓ name:
+  - Required (non-empty string)
+  - Any text value allowed
+
+✓ device_type:
+  - Required (enum)
+  - Allowed values: "router", "switch", "server"
+  - Case-sensitive
+
+✓ ip_address:
+  - Required (IPv4Address type)
+  - Valid IPv4 format: a.b.c.d where 0 ≤ a,b,c,d ≤ 255
+  - Examples: 192.168.10.1, 10.0.0.1, 172.16.0.1
+  - Invalid examples: 256.0.0.1 (rejected), "not-an-ip" (rejected)
+
+✓ status:
+  - Optional (defaults to "online")
+  - Allowed values: "online", "offline"
+  - Case-sensitive
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+REACT FRONTEND INTEGRATION:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Component: AddDeviceForm.tsx
+Service: deviceService.createDevice(device)
+
+Flow:
+  1. User fills form with device details
+  2. Frontend validates (required fields, IPv4 format)
+  3. User clicks "Add Device"
+  4. Frontend sends POST request to /devices
+  5. Server validates and creates device
+  6. If success (201):
+     - Form closes
+     - Device added to table
+     - Summary cards update
+  7. If error:
+     - 409 Conflict: Show "Device ID already exists"
+     - 422 Validation: Show "Invalid IPv4 address" etc.
+     - Network error: Show generic error message
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+HOW REACT FORM USES THIS ENDPOINT:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+DeviceService.createDevice() Implementation:
+
+```typescript
+async createDevice(device: DeviceCreate): Promise<Device> {
+  try {
+    const response = await fetch("/devices", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(device),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const errorMessage =
+        errorData?.detail || `HTTP ${response.status}: ${response.statusText}`;
+      throw new Error(errorMessage);
+    }
+
+    const data = await response.json();
+    return data as Device;
+  } catch (error) {
+    console.error("Failed to create device:", error);
+    throw error;
+  }
+}
+```
+
+AddDeviceForm.tsx Form Data:
+
+```typescript
+{
+  device_id: "",        // e.g., "RTR-106"
+  name: "",             // e.g., "New Router"
+  device_type: "router", // dropdown: router|switch|server
+  ip_address: "",       // e.g., "192.168.10.1"
+  status: "online",     // dropdown: online|offline
+}
+```
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TESTING THIS ENDPOINT:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Via Swagger UI (http://127.0.0.1:8000/docs):
+  1. Click "POST /devices" section
+  2. Click "Try it out"
+  3. Fill in example JSON:
+     {
+       "device_id": "TEST-001",
+       "device_type": "router",
+       "ip_address": "192.168.100.1",
+       "name": "Test Device",
+       "status": "online"
+     }
+  4. Click "Execute"
+  5. Expected Result:
+     - Status: 201 Created
+     - Response body shows created device
+
+Via React Frontend:
+  1. Click "+ Add Device" button on dashboard
+  2. Fill in form fields
+  3. Click "Add Device"
+  4. Device appears in table
+  5. Summary cards increment
+
+Via cURL:
+  curl -X POST http://127.0.0.1:8000/devices \
+    -H "Content-Type: application/json" \
+    -d '{
+      "device_id": "RTR-106",
+      "device_type": "router",
+      "ip_address": "192.168.100.1",
+      "name": "Test Router",
+      "status": "online"
+    }'
+
+═════════════════════════════════════════════════════════════════════════════
+
+STATUS: ✅ ENDPOINT VERIFIED & READY FOR FRONTEND USE
+
+The POST /devices endpoint is fully functional and ready to accept device
+registration requests from the React Add Device Form component implemented
+in Hands-on 6.
+
+═════════════════════════════════════════════════════════════════════════════

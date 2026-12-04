@@ -1,0 +1,303 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║        HANDS-ON 6: SWAGGER API - GET /devices ENDPOINT WITH FILTERS        ║
+║           Search & Filter Endpoint (SearchFilters Component)              ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+Endpoint: GET /devices
+Description: List Devices with optional filtering and pagination
+Purpose: Backend endpoint that React SearchFilters component will use
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+QUERY PARAMETERS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ search (optional, string)
+   - Searches device name or IP address
+   - Example: ?search=Cisco
+   - Returns devices matching "Cisco" in name or IP
+
+✅ status (optional, enum)
+   - Filter by device status
+   - Allowed values: "online" | "offline"
+   - Example: ?status=offline
+   - Returns only offline devices
+
+✅ device_type (optional, enum)
+   - Filter by device type
+   - Allowed values: "router" | "switch" | "server"
+   - Example: ?device_type=router
+   - Returns only router devices
+
+✅ limit (optional, integer)
+   - Maximum number of results
+   - Valid range: 1-100
+   - Default: depends on DEFAULT_PAGE_SIZE
+   - Example: ?limit=5
+   - Invalid (rejected with 422): limit=0, limit=101
+
+✅ offset (optional, integer)
+   - Number of results to skip (pagination)
+   - Valid range: >= 0
+   - Example: ?offset=10
+   - Invalid (rejected with 422): offset=-1
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+EXAMPLE REQUESTS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Get all devices (no filters):
+   GET /devices
+   Response: 200 OK with all 16 devices
+
+2. Search for "Cisco" devices:
+   GET /devices?search=Cisco
+   Response: 200 OK with matching devices
+   Example results: Cisco-Core-Router-01, Cisco-Edge-Switch-01
+
+3. Filter by status (offline):
+   GET /devices?status=offline
+   Response: 200 OK with 4 offline devices
+   Example results: Branch-Router-02, Branch-Switch-03, Backup-Server-03
+
+4. Filter by device type (routers):
+   GET /devices?device_type=router
+   Response: 200 OK with 5 router devices
+   Example results: Cisco-Core-Router-01, Branch-Router-02, etc.
+
+5. Combined filters (online switches):
+   GET /devices?status=online&device_type=switch
+   Response: 200 OK with matching devices
+   Example results: Cisco-Edge-Switch-01, Floor-Switch-02, Lab-Switch-04
+
+6. Pagination (first 5 results):
+   GET /devices?limit=5&offset=0
+   Response: 200 OK with up to 5 devices
+
+7. Pagination (next 5 results, skip first 5):
+   GET /devices?limit=5&offset=5
+   Response: 200 OK with next 5 devices
+
+8. Invalid limit (rejected):
+   GET /devices?limit=0
+   Response: 422 Unprocessable Entity (invalid limit)
+
+9. Invalid limit (too high):
+   GET /devices?limit=101
+   Response: 422 Unprocessable Entity (limit > 100)
+
+10. Invalid offset (negative):
+    GET /devices?offset=-1
+    Response: 422 Unprocessable Entity (offset < 0)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+RESPONSE SCHEMA:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Success Response (200 OK):
+[
+  {
+    "device_id": "string",
+    "name": "string",
+    "device_type": "router" | "switch" | "server",
+    "ip_address": "string",
+    "status": "online" | "offline"
+  },
+  ...
+]
+
+Example Response:
+[
+  {
+    "device_id": "Cisco-Core-Router-01",
+    "name": "Cisco-Core-Router-01",
+    "device_type": "router",
+    "ip_address": "192.168.60.11",
+    "status": "online"
+  },
+  {
+    "device_id": "Office-Router-03",
+    "name": "Office-Router-03",
+    "device_type": "router",
+    "ip_address": "192.168.60.13",
+    "status": "online"
+  }
+]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+RESPONSE STATUS CODES:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ 200 OK
+   - Request successful
+   - Returns: DeviceResponse[] (array of devices)
+   - May be empty array if no devices match filters
+
+⚠️ 422 Validation Error
+   - Invalid query parameter values
+   - Examples:
+     * limit=0 (must be >= 1)
+     * limit=101 (must be <= 100)
+     * offset=-1 (must be >= 0)
+     * status=running (not valid enum value)
+     * device_type=firewall (not valid enum value)
+   - React handling: Show error message
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+REACT FRONTEND INTEGRATION:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Component: SearchFilters.tsx + Dashboard.tsx
+Service: deviceService.fetchDevices(params)
+
+Flow:
+  1. User types in search box → setSearch() → state changes
+  2. User selects status filter → setStatus() → state changes
+  3. User selects device type filter → setDeviceType() → state changes
+  4. Any filter change triggers useEffect
+  5. useEffect calls fetchDevices(params)
+  6. Frontend constructs query string from filter state
+  7. Sends GET /devices?search=...&status=...&device_type=...
+  8. Server filters and returns matching devices
+  9. Table updates with filtered results
+  10. Summary cards remain unchanged (show full inventory)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+HOW REACT FILTERS USE THIS ENDPOINT:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+DeviceService.fetchDevices() Implementation:
+
+```typescript
+async fetchDevices(params?: FetchDevicesParams): Promise<Device[]> {
+  try {
+    const queryParams = new URLSearchParams();
+    if (params?.search) queryParams.append("search", params.search);
+    if (params?.status) queryParams.append("status", params.status);
+    if (params?.device_type) queryParams.append("device_type", params.device_type);
+    if (params?.limit) queryParams.append("limit", params.limit.toString());
+    if (params?.offset !== undefined) queryParams.append("offset", params.offset.toString());
+
+    const url = queryParams.toString()
+      ? `/devices?${queryParams.toString()}`
+      : "/devices";
+
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error("Failed to fetch devices:", error);
+    throw error;
+  }
+}
+```
+
+Dashboard.tsx Filter State & Params:
+
+```typescript
+const [search, setSearch] = useState("");
+const [status, setStatus] = useState<"" | "online" | "offline">("");
+const [deviceType, setDeviceType] = useState<"" | "router" | "switch" | "server">("");
+
+useEffect(() => {
+  fetchDevices();
+}, [search, status, deviceType]);
+
+const fetchDevices = async () => {
+  const params: FetchDevicesParams = {};
+  if (search) params.search = search;
+  if (status) params.status = status;
+  if (deviceType) params.device_type = deviceType;
+  
+  const data = await deviceService.fetchDevices(params);
+  setFilteredDevices(data);
+};
+```
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TESTING THIS ENDPOINT:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Via Swagger UI (http://127.0.0.1:8000/docs):
+  1. Click "GET /devices" section
+  2. Click "Try it out"
+  3. Add query parameter:
+     - Name: "search"
+     - Value: "Cisco"
+  4. Click "Execute"
+  5. Expected Result:
+     - Status: 200 OK
+     - Response shows devices with "Cisco" in name
+  
+  Repeat with different parameters:
+  - status: offline → shows only offline devices
+  - device_type: router → shows only routers
+  - Combine: search=App&device_type=server → shows servers named "App"
+
+Via React Frontend:
+  1. App loads with all 16 devices in table
+  2. Type "Cisco" in search box → table shows 2 Cisco devices
+  3. Select status "Offline" → table shows 4 offline devices
+  4. Select device_type "Router" → table shows 5 routers
+  5. Combine filters → intersection of all criteria
+  6. Click "Clear Filters" → all devices return
+
+Via cURL:
+  # Get all devices
+  curl http://127.0.0.1:8000/devices
+
+  # Search for Cisco
+  curl "http://127.0.0.1:8000/devices?search=Cisco"
+
+  # Filter by offline status
+  curl "http://127.0.0.1:8000/devices?status=offline"
+
+  # Filter by device type
+  curl "http://127.0.0.1:8000/devices?device_type=router"
+
+  # Combined filters
+  curl "http://127.0.0.1:8000/devices?status=online&device_type=switch"
+
+═════════════════════════════════════════════════════════════════════════════
+
+SUMMARY CARDS (IMPORTANT):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✨ CRITICAL DESIGN DECISION:
+
+Summary cards (Total Devices, Online, Offline) show FULL INVENTORY COUNT
+regardless of active filters. This is achieved by:
+
+1. Dashboard maintains TWO device lists:
+   - allDevices[] → used for summary card calculations
+   - filteredDevices[] → used for table display
+
+2. Summary calculation uses allDevices (all 16 devices):
+   - Total: 16
+   - Online: 12
+   - Offline: 4
+
+3. When filters are active, table shows filteredDevices only
+   but summary cards stay the same
+
+Example:
+- User searches for "Cisco" → table shows 2 devices
+- Summary cards still show: Total 16, Online 12, Offline 4
+- This correctly represents the full inventory size
+
+═════════════════════════════════════════════════════════════════════════════
+
+STATUS: ✅ ENDPOINT VERIFIED & READY FOR FRONTEND USE
+
+The GET /devices endpoint with all filter parameters is fully functional
+and ready to serve the React SearchFilters component and Dashboard
+filtering logic implemented in Hands-on 6.
+
+═════════════════════════════════════════════════════════════════════════════
