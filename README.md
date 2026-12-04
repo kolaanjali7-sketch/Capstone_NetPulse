@@ -64,6 +64,48 @@ async endpoints such as the simulated probe. Its synchronous database lookup
 runs in a thread pool so it does not block the async event loop. The older WSGI
 interface is synchronous and does not provide ASGI's async support.
 
+## Logging and request tracing
+
+Application events are JSON, one object per line, written to stdout by
+structlog through standard logging (configured once in `app/logging_config.py`
+for the `app.*` loggers). Uvicorn startup and access lines remain plain text;
+add `--no-access-log` to hide the access lines once `request_completed` is
+enough. Sample event:
+
+```json
+{"device_id": "RTR-401", "previous_status": "online", "new_status": "offline", "request_id": "lab-trace-401", "event": "device_status_changed", "logger": "app.services.device_service", "level": "info", "timestamp": "2026-12-04T03:50:00.000000Z"}
+```
+
+Middleware (`app/middleware/request_id.py`) binds one `request_id` per HTTP
+request and returns it in the `X-Request-ID` response header. A client-supplied
+value is accepted only if it is 1-64 letters, digits, `_` or `-`; otherwise a
+UUID hex is generated. `request_id` identifies one request (use it to trace a
+workflow across route, service and completion events); `device_id` identifies
+the device an event is about. Investigate with a custom header:
+
+```powershell
+$r = Invoke-WebRequest -Uri "http://127.0.0.1:8000/devices/RTR-401/status" -Method Patch -Headers @{"X-Request-ID"="lab-trace-401"} -ContentType "application/json" -Body '{"status":"offline"}'; $r.Headers["X-Request-ID"]
+```
+
+Then search the console for `lab-trace-401`: `device_status_changed`,
+`offline_alert_created` and `request_completed` share the ID.
+
+Levels: INFO for normal workflow events and request completion; WARNING for
+handled domain errors (404/409, one event each with `error_type` and
+`device_id`); ERROR (with stack trace) for unexpected exceptions, which are
+re-raised for FastAPI to handle.
+
+Safe logging rules: log event names and identifiers only; never request bodies,
+query strings, passwords, tokens or connection URLs. A redaction processor
+masks the exact top-level keys `password`, `token`, `api_key`, `authorization`
+and `secret` (case-insensitive) as `***`. It is a last-resort safety net: it
+does not inspect nested structures, whole bodies or personal data, so avoid
+logging those.
+
+Trade-off: routes and services are synchronous SQLAlchemy code run by FastAPI in
+a thread pool inside an ASGI app. Request context propagates to those threads
+through `contextvars`, so `request_id` appears on events from every layer.
+
 ## Architecture
 
 - **Routes** validate requests using models and expose HTTP endpoints;

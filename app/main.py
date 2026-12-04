@@ -4,10 +4,18 @@ from collections.abc import AsyncIterator
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+import structlog
+
 from app.db import models
 from app.db.database import engine
+from app.logging_config import configure_logging
+from app.middleware.request_id import request_id_middleware
 from app.routes.devices import router
 from app.services.device_service import DeviceAlreadyExistsError, DeviceNotFoundError
+
+configure_logging()
+logger = structlog.get_logger(__name__)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -16,12 +24,18 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="NetPulse", lifespan=lifespan)
+app.middleware("http")(request_id_middleware)
 
 
 @app.exception_handler(DeviceAlreadyExistsError)
 async def device_already_exists_handler(
     request: Request, exc: DeviceAlreadyExistsError
 ) -> JSONResponse:
+    logger.warning(
+        "device_already_exists",
+        error_type=type(exc).__name__,
+        device_id=exc.args[0] if exc.args else None,
+    )
     return JSONResponse(status_code=409, content={"detail": "Device ID already exists"})
 
 
@@ -29,6 +43,11 @@ async def device_already_exists_handler(
 async def device_not_found_handler(
     request: Request, exc: DeviceNotFoundError
 ) -> JSONResponse:
+    logger.warning(
+        "device_not_found",
+        error_type=type(exc).__name__,
+        device_id=exc.args[0] if exc.args else None,
+    )
     return JSONResponse(status_code=404, content={"detail": "Device not found"})
 
 
