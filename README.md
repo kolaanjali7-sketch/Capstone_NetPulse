@@ -154,6 +154,7 @@ Hands-on 4: [endpoints](screenshots/h4-01-endpoints.png),
 [response with X-Request-ID](screenshots/h4-02-request-id.png),
 [JSON events for lab-trace-401](screenshots/h4-03-json-events.png),
 [single offline alert](screenshots/h4-04-one-alert.png),
-[masked fake token test](screenshots/h4-05-redaction.png), and
+[masked fake token test](screenshots/h4-05-redaction.png),
+[Swagger registration of SW-402 with generated request ID](screenshots/h4-07-swagger-register.png), and
 [pytest output](screenshots/h4-06-pytest.png). The terminal captures
 (h4-02 to h4-06) are renders of the real command output.

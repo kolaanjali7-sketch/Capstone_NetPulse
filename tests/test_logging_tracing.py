@@ -100,6 +100,24 @@ def test_not_found_logs_one_warning_and_completion(client, capfd) -> None:
     assert "duration_ms" in completed[0]
 
 
+def test_unexpected_error_logs_error_once(client, monkeypatch, capfd) -> None:
+    def boom(self):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr("app.services.device_service.DeviceService.list", boom)
+    with TestClient(app, raise_server_exceptions=False) as failing:
+        response = failing.get("/devices", headers={"X-Request-ID": "lab-trace-500"})
+    assert response.status_code == 500
+    events = [e for e in json_events(capfd.readouterr().out) if e.get("request_id") == "lab-trace-500"]
+    errors = [e for e in events if e["level"] == "error"]
+    assert len(errors) == 1
+    assert errors[0]["error_type"] == "RuntimeError"
+    assert "Traceback" in errors[0]["exception"]
+    completed = [e for e in events if e["event"] == "request_completed"]
+    assert len(completed) == 1
+    assert completed[0]["status_code"] == 500
+
+
 def test_redaction_masks_fake_token_in_rendered_json(capfd) -> None:
     configure_logging()
     structlog.get_logger("app.demo").info(
